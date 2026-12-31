@@ -1,0 +1,23 @@
+name: Idea for a cabinet
+description: A kind of security hole that is missing here
+labels: [cabinet]
+body:
+  - type: input
+    id: hole
+    attributes:
+      label: Which hole?
+      placeholder: Open redirect (CWE-601)
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could the toy program look?
+      description: What does a normal visitor do, and how does somebody get in?
+  - type: dropdown
+    id: who
+    attributes:
+      label: Would you like to build it?
+      options:
+        - Yes
+        - No, it is free for somebody else

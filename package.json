@@ -1,0 +1,17 @@
+{
+  "name": "pwncade",
+  "version": "0.1.0",
+  "description": "Hacking skills for Claude. Each one comes with a toy program to break and fix.",
+  "type": "module",
+  "bin": { "pwncade": "pwncade.js" },
+  "files": ["pwncade.js", "src", "lib", "cabinets", "site", "skills", ".claude-plugin", ".mcp.json"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node pwncade.js",
+    "check": "node pwncade.js check",
+    "test": "node --test"
+  },
+  "keywords": ["security", "claude", "claude-code", "skills", "ctf", "wargame", "secure-coding", "education"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/matrixlolz/pwncade.git" }
+}

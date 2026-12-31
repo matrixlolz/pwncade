@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Something in the arcade itself is not safe
+    url: https://github.com/matrixlolz/pwncade/security/advisories/new
+    about: Please report it privately. The holes in the toy programs are there on purpose.

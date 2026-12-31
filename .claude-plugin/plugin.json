@@ -1,0 +1,17 @@
+{
+  "name": "pwncade",
+  "displayName": "pwncade",
+  "version": "0.1.0",
+  "description": "Finds and fixes security holes in your own code. Every skill comes with a toy program that Claude can break and fix to practise.",
+  "author": { "name": "matrixlolz", "url": "https://github.com/matrixlolz" },
+  "homepage": "https://matrixlolz.github.io/pwncade/",
+  "repository": "https://github.com/matrixlolz/pwncade",
+  "license": "MIT",
+  "keywords": ["security", "code-review", "secure-coding", "ctf", "education"],
+  "mcpServers": {
+    "arcade": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/pwncade.js", "mcp"]
+    }
+  }
+}

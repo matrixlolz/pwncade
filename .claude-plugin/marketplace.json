@@ -1,0 +1,12 @@
+{
+  "name": "pwncade",
+  "description": "Hacking skills for Claude, each with a toy program to break and fix",
+  "owner": { "name": "matrixlolz" },
+  "plugins": [
+    {
+      "name": "pwncade",
+      "source": "./",
+      "description": "Finds and fixes security holes in your own code, and practises on toy programs"
+    }
+  ]
+}
