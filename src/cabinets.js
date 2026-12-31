@@ -44,7 +44,7 @@ const load = async (name, file) => {
 /** Node.js does not say in which line a file has a mistake when it is imported, but its own syntax check does */
 function placeOf(path) {
   const { stderr = '' } = spawnSync(process.execPath, ['--check', path], { encoding: 'utf8' });
-  const [, line, code] = stderr.match(/:(\d+)\n([^]*?\n[^]*?)\n/) ?? [];
+  const [, line, code] = stderr.replaceAll('\r', '').match(/:(\d+)\n([^]*?\n[^]*?)\n/) ?? []; // Windows ends lines with \r\n
   return line ? ` (line ${line})\n${code}` : '';
 }
 
