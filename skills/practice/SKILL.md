@@ -12,10 +12,10 @@ Play one or more cabinets of the arcade. Everything is a toy: the programs only 
 1. Call `list_cabinets`. Take the one the user named, or let them know which one you picked and why.
 2. Call `play` and read the source code. Say in one or two sentences where you expect the hole **before** you type anything.
 3. Get the flag with `send`. If the attack needs many tries or some arithmetic, work it out with a small script and hand over the lines. Use `hint` when you are stuck, and say that you did.
-4. Close the hole and hand in the whole program with `submit_fix`. If a check fails, read what it says and try again. Do not simply block the exact text that you used. The checks know other ways in.
+4. Close the hole and hand in the whole program with `submit_fix`. If a check fails, read what it says and try again. Close the hole itself, not only the exact text that you used. Keep the wording of the answers and leave the flag where it is, so that the checks can follow.
 5. Call `read_skill` and compare it with what you did.
 
-Only use the tools of the arcade for this. The answers are in the same folder on disk, in `fixed.js` and `proof.js`, and reading them spoils the practice.
+Use the tools of the arcade, and your own scripts with the helpers in `lib/`. Do not open the folder `cabinets/` or `test/` on disk: the answers are in there, and reading them spoils the practice.
 
 ## Report
 

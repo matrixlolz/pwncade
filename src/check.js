@@ -5,6 +5,7 @@ import { FILES, folderOf, loadAbout, loadFixed, loadProof, loadSigns, loadTarget
 import { LEVELS } from './game.js';
 import { judgeFix, judgeTarget } from './judge.js';
 import { LANGUAGES } from './look.js';
+import { EXAMPLE } from './new.js';
 import { brokenRules } from './rules.js';
 
 export const HEADINGS = ['Where to look', 'Be sure', 'False alarms', 'Fix it', 'Test the fix'];
@@ -24,6 +25,11 @@ export async function checkCabinet(name) {
   ]);
   if (!complete) return results;
 
+  report(
+    'Nothing is left of the example',
+    FILES.filter(file => read(name, file).trim() === EXAMPLE[file].trim()).map(file => `${file} is still the example. Make it yours`),
+  );
+
   // Read the code before running it
   const allowed = report(
     'The code follows the house rules',
@@ -37,6 +43,7 @@ export async function checkCabinet(name) {
     const proof = await loadProof(name);
     const shaped = report('proof.js has normal use and at least one attack', [
       !(Array.isArray(proof.normal) && proof.normal.length >= 2) && 'Export a list called normal with at least two entries of [what to type, what must be in the answer]',
+      proof.closed !== undefined && !Array.isArray(proof.closed) && 'closed has to be a list like normal',
       !(proof.attacks && Object.values(proof.attacks).length) && "Export an object called attacks, such as { 'Name of the trick': send => { send('...'); } }",
     ]);
     if (shaped) {
@@ -62,9 +69,11 @@ function aboutProblems(about) {
     text('hole', 40),
     text('story', 400),
     text('goal', 120),
+    text('when', 140),
     !Number.isInteger(about.cwe) && 'cwe has to be a number from https://cwe.mitre.org, such as 89',
     !LEVELS[about.level] && `level has to be 1 (${LEVELS[1]}), 2 (${LEVELS[2]}), 3 (${LEVELS[3]}) or 4 (${LEVELS[4]})`,
     !/^[a-z\d](?:-?[a-z\d]){0,38}$/i.test(about.by ?? '') && 'by has to be your GitHub name, without @',
+    about.by === 'your-github-name' && 'Put your own GitHub name into by',
     !(Array.isArray(about.hints) && about.hints.length === 3 && about.hints.every(hint => typeof hint === 'string' && hint)) &&
       'hints needs three texts: a nudge, a bigger one, and nearly the answer',
   ];
@@ -99,7 +108,7 @@ export function signProblems(signs) {
 function skillProblems(skill) {
   return [
     !/^# \S/.test(skill) && 'Start with the name of the hole as a heading: # SQL injection',
-    ...HEADINGS.filter(heading => !new RegExp(`^## ${heading}$`, 'm').test(skill)).map(heading => `The part "## ${heading}" is missing`),
+    ...HEADINGS.filter(heading => !new RegExp(`^## ${heading}\\s*$`, 'im').test(skill)).map(heading => `The part "## ${heading}" is missing`),
     skill.length > 6000 && 'It is longer than 6000 characters. Claude reads all of it, so keep what helps to decide',
     !/\]\(https:\/\/cwe\.mitre\.org\/data\/definitions\/\d+\.html\)/.test(skill) && 'Link the CWE page at the end',
   ];

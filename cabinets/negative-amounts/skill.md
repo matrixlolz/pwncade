@@ -20,7 +20,7 @@ Work through the sums with `-1` and with `NaN` on paper, or in a unit test. It i
 
 ## Fix it
 
-1. Decide what is allowed and refuse the rest: a whole number, at least 1, at most a sensible maximum.
+1. Decide what is allowed and refuse the rest: usually a whole number, at least 1, at most a sensible maximum. If the project may need parts of a unit, ask, or say what you assumed.
 2. Do it at the door, before any arithmetic, and on the server. A `min="1"` in the form only helps honest visitors.
 3. Count money in whole cents, not in fractions.
 4. Add a database constraint as a second lock.

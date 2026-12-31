@@ -4,7 +4,7 @@
   "description": "Hacking skills for Claude. Each one comes with a toy program to break and fix.",
   "type": "module",
   "bin": { "pwncade": "pwncade.js" },
-  "files": ["pwncade.js", "src", "lib", "cabinets", "site", "skills", ".claude-plugin", ".mcp.json"],
+  "files": ["pwncade.js", "src", "lib", "cabinets", "site", "skills", ".claude-plugin"],
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node pwncade.js",

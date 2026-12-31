@@ -58,6 +58,10 @@ test('look does not follow links out of the folder', async t => {
   assert.equal((await look(inside)).files, 0);
 });
 
+test('look shows tests when it is asked for a folder of tests', async () => {
+  assert.equal((await look(join(folder, 'test'))).files, 1);
+});
+
 test('look says when there is nothing at that place', async () => {
   await assert.rejects(look(join(folder, 'nope')), /There is no file or folder/);
 });

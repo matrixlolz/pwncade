@@ -10,8 +10,7 @@ function merge(into, more) {
 }
 
 export default function paintBooth({ flag }) {
-  // Everything in the booth is a Thing. In most programs it would be a plain object, and the hole would reach
-  // every object there is. Here it only reaches things.
+  // Everything in the booth is a Thing. With plain objects it would be worse: the hole would reach every object there is.
   class Thing {}
   const thing = values => Object.assign(new Thing(), values);
 

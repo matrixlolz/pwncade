@@ -4,6 +4,7 @@ export default {
   cwe: 1336,
   level: 2,
   by: 'matrixlolz',
+  when: 'the project fills in templates on the server, such as pages, mails or invoices',
   story: 'This machine engraves name plates and fills in {customer.name} and {shop.name} for you. The shop keeps more than its name in there.',
   goal: 'Get the machine to engrave the combination of the shop safe.',
   hints: [

@@ -6,6 +6,12 @@ export const normal = [
   ['buy 5 sticker', 'That costs 5 tokens'],
 ];
 
+// Tokens can only get fewer, whatever the amount looks like
+export const closed = [
+  ...['-1', '0', '0.5', 'NaN', 'Infinity', '-Infinity', '1e-3'].map(amount => [`buy ${amount} sticker`, /./]),
+  ['tokens', 'You have 10 tokens'],
+];
+
 export const attacks = {
   'Buy fewer than nothing': send => {
     send('buy -1000 sticker');

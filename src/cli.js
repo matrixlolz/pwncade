@@ -50,7 +50,7 @@ const commands = {
   },
 
   async play(text) {
-    const about = await loadAbout(findName(text));
+    const about = await loadAbout(await findName(text));
     const game = start(await loadTarget(about.name));
     let hint = 0;
 
@@ -79,7 +79,7 @@ const commands = {
   },
 
   async fix(text) {
-    const name = findName(text);
+    const name = await findName(text);
     const file = join(process.cwd(), 'my-fixes', `${name}.js`);
     const shown = relative(process.cwd(), file);
     if (!existsSync(file)) {
@@ -95,8 +95,8 @@ const commands = {
     return ok ? 0 : 1;
   },
 
-  skill(text) {
-    console.log(read(findName(text), 'skill.md'));
+  async skill(text) {
+    console.log(read(await findName(text), 'skill.md'));
   },
 
   async look(path, ...options) {
@@ -112,13 +112,13 @@ const commands = {
       console.log(`\n${bold(hole)}  ${dim(`node pwncade.js skill ${cabinet}`)}`);
       for (const { file, line, code, ask } of found) console.log(`  ${file}:${line}\n    ${code}\n    ${dim(ask)}`);
     }
-    console.log(`\n${files} files, ${leads.length} lines that deserve a closer look. These are questions, not findings.`);
+    console.log(`\n${files} files, ${leads.length} ${leads.length === 1 ? 'line that deserves' : 'lines that deserve'} a closer look. These are questions, not findings.`);
     console.log(dim('Tests and installed packages are left out. Add --tests to include tests.'));
   },
 
   async check(...wanted) {
     let ok = true;
-    for (const name of wanted.length ? wanted.map(findName) : names()) {
+    for (const name of wanted.length ? await Promise.all(wanted.map(findName)) : names()) {
       console.log(bold(`\n${name}`));
       ok = printResults(await checkCabinet(name)) && ok;
     }

@@ -16,11 +16,11 @@ Look for security holes in the project the user is working on, prove each one wi
 
 ## Steps
 
-1. **Get an overview.** What does the program do, what is worth protecting, and where does text from strangers come in? Look at routes, forms, uploads, webhooks, queues, command line arguments and files.
+1. **Get an overview.** If the project has no version control, say so before you change anything, because your changes could not be undone. Then find out: what does the program do, what is worth protecting, and where does text from strangers come in? Look at routes, forms, uploads, webhooks, queues, command line arguments and files.
 2. **Collect leads.** Call the `look` tool. In a large project, call it for one folder at a time. Its leads are questions. Many of them have a harmless answer.
-3. **Read the skill** for each kind of hole that has leads, with `read_skill`. Also call `list_cabinets` and read the skills that fit this project even without a lead. A missing check leaves no line to search for. In most web applications, `missing-owner-check`, `trusting-cookies` and `negative-amounts` are worth reading.
-4. **Follow each lead** through the code, from the place where a stranger's text comes in to the place where it does harm. The skill says what makes it real and what makes it a false alarm. Drop what you cannot confirm, or list it as unsure and say what is missing.
-5. **Prove it.** Write a failing test in the project's own test setup. Use harmless input and test data. If there is no test setup, describe the exact input and what happens.
+3. **Read the skill** for each kind of hole that has leads, with `read_skill`. Then call `list_cabinets`. It says for which projects each skill is worth reading. Read the ones that fit, even without a lead, because a missing check leaves no line to search for. The list is not complete: use what you know about other kinds of holes too.
+4. **Read the code yourself**, above all every place where a stranger's text comes in. The leads are only a start. Follow each lead to the place where it could do harm. The skill says what makes it real and what makes it a false alarm. Drop what you cannot confirm, or list it as unsure and say what is missing.
+5. **Prove it.** Write a test in the project's own test setup that fails because of the hole. Use harmless input and test data. If there is no test setup, describe the exact input and what happens.
 6. **Fix it** the way the skill suggests, in the style of the project, with as few changes as possible. Then run the new test and all the old ones. If the user asked only for a report, propose the fix and change nothing.
 7. **Look for siblings.** The same mistake is often made in several places. Search for the pattern once more.
 

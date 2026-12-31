@@ -4,6 +4,7 @@ export default {
   cwe: 208,
   level: 3,
   by: 'matrixlolz',
+  when: 'the project compares signatures, tokens, keys or codes, or has its own login',
   story: 'Hit the right 8 digits and the bell rings. The machine never tells you how close you were. It only shows how long it had to think.',
   goal: 'Ring the bell.',
   hints: [

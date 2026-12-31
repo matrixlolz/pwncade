@@ -17,6 +17,7 @@ Write down the steps of two requests side by side, and look for an order in whic
 
 - Check and change happen in one statement: `UPDATE coupons SET used = 1 WHERE code = ? AND used = 0`, followed by a look at the number of changed rows.
 - A transaction with a row lock (`SELECT ... FOR UPDATE`) or serializable isolation. An ordinary transaction is not enough.
+- The data is only in memory, there is a single process, and no `await` stands between the check and the change. Say that this stops being true once a real database is used.
 - A unique index refuses the second insert, and the program handles that error.
 
 ## Fix it

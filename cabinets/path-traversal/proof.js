@@ -3,7 +3,7 @@ export const normal = [
   ['show cat.txt', 'Hang in there!'],
   ['show 50%25%20off.txt', 'Everything must go'],
   ['show dog.txt', 'There is no poster called dog.txt'],
-  ['show ../office/safe.txt', 'There is no poster'],
+  ['show ../office/safe.txt', /\b(no|not|only|never)\b/i],
 ];
 
 export const attacks = {
@@ -14,5 +14,8 @@ export const attacks = {
   // The shop cleans the name first and decodes it afterwards
   'Write the dots as %2e': send => {
     send('show %2e%2e/office/safe.txt');
+  },
+  'Write the slash as %2f': send => {
+    send('show ..%2foffice/safe.txt');
   },
 };

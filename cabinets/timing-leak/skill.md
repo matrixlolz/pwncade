@@ -18,6 +18,7 @@ The hole is real when the compared value is a secret and a visitor may try as of
 - Password hashes checked with the library's own function (`bcrypt.compare`, `password_verify`).
 - Comparing with a value that is no secret: a type, a status, a public id, `null` or an empty string.
 - Tokens that are looked up in a database by their hash.
+- A check of the length before a constant-time comparison. It is needed there, and the length of a signature is no secret.
 
 ## Fix it
 
@@ -27,6 +28,6 @@ The hole is real when the compared value is a secret and a visitor may try as of
 
 ## Test the fix
 
-Do not measure time in tests, because that fails at random. Test the behaviour: a wrong signature, a too short one and an empty one are all refused without an error, and the right one is accepted.
+Do not measure time in tests, because that fails at random. Test the behaviour: a wrong signature, a too short one and an empty one are all refused without an error, and the right one is accepted. Run the same test with the key missing or empty in the settings. Then nothing may be accepted.
 
 More: [CWE-208](https://cwe.mitre.org/data/definitions/208.html), [Node.js: timingSafeEqual](https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b)

@@ -1,5 +1,5 @@
 const ask = 'What if two requests get here at the same moment? Does one statement both check and change the value?';
-const things = 'balance|stock|credits|remaining|quantity|seats|points|uses|tokens|votes';
+const things = 'balance|stock|credits?|remaining|quantity|seats|points|uses|tokens|votes';
 
 export default [
   {

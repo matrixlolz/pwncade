@@ -23,7 +23,6 @@ const jobs = {
     const address = URL.createObjectURL(file);
     try {
       const [{ default: fixed }, proof] = await Promise.all([import(address), import(`./cabinets/${name}/proof.js`)]);
-      if (typeof fixed !== 'function') throw new Error('The file has to start its program with: export default function');
       return { results: judgeFix(fixed, proof) };
     } finally {
       URL.revokeObjectURL(address);

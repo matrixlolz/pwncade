@@ -64,9 +64,11 @@ export async function look(path, { tests = false } = {}) {
     await Promise.all(names().map(async cabinet => (await loadSigns(cabinet)).map(sign => ({ ...sign, cabinet }))))
   ).flat();
 
+  // Somebody who asks for a folder of tests wants to see the tests
+  const withTests = tests || TESTS.test(basename(path));
   const leads = [];
   let files = 0;
-  for (const file of filesIn(path, tests)) {
+  for (const file of filesIn(path, withTests)) {
     const text = readFileSync(file, 'utf8');
     if (isSqueezed(text)) continue;
     files++;

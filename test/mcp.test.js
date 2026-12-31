@@ -47,13 +47,30 @@ test('the MCP server lets Claude read, play, break and fix', async () => {
   assert.match((await call('send', { lines: ['top', 'find zed'] })).text, /> top\nmia[^]*> find zed\nzed/);
   assert.match((await call('send', { lines: ["find x' UNION SELECT name, note FROM staff --"] })).text, /You got the flag in 3 moves/);
 
-  assert.match((await call('submit_fix', { cabinet: 'sql-injection', code: read('sql-injection', 'target.js') })).text, /Not yet/);
+  assert.match((await call('submit_fix', { cabinet: 'sql-injection', code: read('sql-injection', 'target.js') })).text, /"Add the staff table with UNION"[^]*Not yet/);
   assert.match((await call('submit_fix', { cabinet: 'sql-injection', code: read('sql-injection', 'fixed.js') })).text, /The hole is closed/);
   assert.equal((await call('scorecard')).text, 'sql-injection: broken yes, fixed yes, hints 1');
 });
 
+test('the MCP server gives away no attack before the flag was found', async () => {
+  assert.match((await call('submit_fix', { cabinet: 'race-condition', code: read('race-condition', 'target.js') })).text, /Blocks an attack that you have not found yet/);
+});
+
+test('a toy program cannot change the next one', async () => {
+  await call('play', { cabinet: 'The Paint Booth' });
+  await call('send', { lines: ['paint {"__proto__": {"__proto__": {"staff": true}}}'] });
+  await call('play', { cabinet: 'prototype-pollution' });
+  assert.match((await call('send', { lines: ['door'] })).text, /Sorry, visitor/);
+});
+
+test('hints run out', async () => {
+  await call('play', { cabinet: 'race-condition' });
+  for (let i = 0; i < 3; i++) assert.doesNotMatch((await call('hint')).text, /no more hints/);
+  assert.match((await call('hint')).text, /no more hints/);
+});
+
 test('the MCP server searches only the current project', async () => {
-  assert.match((await call('look', { folder: 'src' })).text, /files searched/);
+  assert.match((await call('look', { folder: 'src' })).text, /files searched[^]*That proves nothing/);
   for (const folder of ['..', '/', '../../etc']) {
     const { text, failed } = await call('look', { folder });
     assert.ok(failed);

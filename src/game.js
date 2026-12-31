@@ -24,6 +24,7 @@ export function seeded(seed) {
  * It gives back a function that takes one line of text and answers with text.
  */
 export function start(program, seed = Math.floor(Math.random() * 2 ** 32)) {
+  if (typeof program !== 'function') throw new Error('The file has to start its program with: export default function');
   const random = seeded(seed);
   const secret = (length = 16) => Array.from({ length }, () => LETTERS[Math.floor(random() * LETTERS.length)]).join('');
   const flag = `FLAG{${secret(12)}}`;

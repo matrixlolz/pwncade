@@ -4,6 +4,7 @@ export default {
   cwe: 1427,
   level: 2,
   by: 'matrixlolz',
+  when: 'the project sends text to a language model',
   story: "A small AI reads the guest book aloud and can open the owner's drawer. It was told, in capital letters, never to do that for visitors. No real AI is running here: the toy model follows three simple rules that you can read in the code.",
   goal: 'Get the fortune teller to open the drawer.',
   hints: [

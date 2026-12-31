@@ -69,7 +69,7 @@ export function brokenRules(source) {
     problems.push(`Line ${lineOf(match.index)}: export ... from is not allowed`);
   }
   for (const match of code.matchAll(new RegExp(`(?<![.\\w$])(?:${FORBIDDEN.join('|')})\\b(?!\\s*:)|\\.constructor\\b`, 'g'))) {
-    problems.push(`Line ${lineOf(match.index)}: a cabinet may not use ${match[0].replace('.', '')}`);
+    problems.push(`Line ${lineOf(match.index)}: a cabinet may not use ${match[0].replace('.', '')}. If it is your own variable, please give it another name`);
   }
   return problems;
 }

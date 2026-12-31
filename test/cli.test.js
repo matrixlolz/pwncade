@@ -41,14 +41,39 @@ test('fix: first a copy, then a verdict', () => {
   assert.equal(status, 0);
 });
 
-test('a new cabinet passes every check from the start, and the checks notice mistakes', () => {
+test('a new cabinet can be played from the start, and the checks say what is left to do', () => {
   assert.match(run(['new', 'open-redirect']).text, /cabinets\/open-redirect/);
   assert.match(run(['new', 'open-redirect']).text, /already exists/);
   assert.match(run(['new', '../oops']).text, /small letters/);
+  assert.match(run(['play', 'open-redirect'], 'open TIN\n').text, /You got the flag/);
+
+  const file = name => join(copy, 'cabinets', 'open-redirect', name);
+  const change = (name, from, to) => {
+    const before = readFileSync(file(name), 'utf8');
+    assert.ok(before.includes(from), `${name} has "${from}"`);
+    writeFileSync(file(name), before.replace(from, () => to));
+  };
+  const first = run(['check', 'open-redirect']);
+  assert.equal(first.status, 1);
+  for (const name of ['about.js', 'target.js', 'fixed.js', 'proof.js', 'signs.js', 'skill.md']) assert.match(first.text, new RegExp(`${name} is still the example`));
+  assert.match(first.text, /Put your own GitHub name into by/);
+  assert.equal(first.text.match(/ NO /g).length, 2, first.text);
+
+  change('about.js', 'your-github-name', 'somebody');
+  change('target.js', 'on the shelf', 'on the table');
+  change('fixed.js', 'on the shelf', 'on the table');
+  change('proof.js', 'open door', 'open window');
+  change('proof.js', 'no door', 'no window');
+  change('signs.js', 'one language', 'a language');
+  change('skill.md', 'three or four', 'a few');
   const checked = run(['check', 'open-redirect']);
   assert.equal(checked.status, 0, checked.text);
 
-  const file = name => join(copy, 'cabinets', 'open-redirect', name);
+  change('about.js', '`A small nudge.`', "'It doesn't open.'");
+  const broken = run(['list']);
+  assert.match(broken.text, /cabinets\/open-redirect\/about\.js does not load: .*\(line \d+\)/);
+  assert.match(broken.text, /It doesn't open/);
+  change('about.js', "'It doesn't open.'", '`It opens.`');
   writeFileSync(file('fixed.js'), readFileSync(file('target.js')));
   assert.match(run(['check', 'open-redirect']).text, /NO {2}fixed\.js: Blocks the attack/);
   writeFileSync(file('target.js'), `process.exit(0);\n${readFileSync(file('target.js'), 'utf8')}`);

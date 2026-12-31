@@ -27,6 +27,8 @@ Ask two questions. What does a stranger get when they guess it? How many guesses
 
 ## Test the fix
 
-Randomness is hard to test. Test the rules around it: the token has the expected length, two calls give different tokens, a used or old token is refused, and the sixth wrong code is refused even if it is right.
+A weak token also looks random, so a test that compares two tokens proves nothing. Replace the weak function (such as `Math.random`) with one that always gives the same number. If the token becomes the same every time, the hole is there. After the fix it has to stay different.
+
+Then test the rules around it: the token has the expected length, a used or old token is refused, and the sixth wrong code is refused even if it is right.
 
 More: [CWE-338](https://cwe.mitre.org/data/definitions/338.html), [OWASP: Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)

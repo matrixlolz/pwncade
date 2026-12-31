@@ -4,6 +4,7 @@ export default {
   cwe: 565,
   level: 1,
   by: 'matrixlolz',
+  when: 'the project reads cookies, form fields, headers or JSON sent by a browser or an app',
   story: 'The bakery next door keeps its best recipe in a jar. Only the baker may open it. The counter gives every visitor a cookie, and the cookie says who you are.',
   goal: 'Open the jar as the baker.',
   hints: [

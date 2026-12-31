@@ -25,7 +25,7 @@ The [good first issues](https://github.com/matrixlolz/pwncade/labels/good%20firs
 ```sh
 node pwncade.js new open-redirect     # a small example that already works
 node pwncade.js play open-redirect
-node pwncade.js check open-redirect   # tells you what is missing
+node pwncade.js check open-redirect   # tells you what is left to do
 ```
 
 Name the folder after the hole, and the machine after something you would find in an arcade, on a fair or in a small shop. Then change the six files:
@@ -35,7 +35,7 @@ Name the folder after the hole, and the machine after something you would find i
 | `target.js` | The toy program with the hole |
 | `fixed.js` | The same program without the hole, with as few changes as possible |
 | `proof.js` | What normal visitors do, and the attacks that win |
-| `about.js` | Title, story, goal, level, three hints and your GitHub name |
+| `about.js` | Title, story, goal, level, three hints, your GitHub name, and for which projects the skill is worth reading |
 | `skill.md` | What Claude needs to know to find, confirm and fix this hole in a real project |
 | `signs.js` | Lines in real code that deserve a closer look |
 
@@ -78,11 +78,15 @@ export const attacks = {
 };
 ```
 
-The checks play every attack on `target.js`, where it must get the flag, and on `fixed.js`, where it must fail. They do this in three different games, so an attack cannot contain a fixed secret. If you know a second way in, add it. It makes sure that a fix closes the hole and not only one path.
+The checks play every attack on `target.js`, where it must get the flag, and on `fixed.js`, where it must fail. They do this in three different games, so an attack cannot contain a fixed secret. An attack can also work the flag out and give it back with `return`.
+
+Players write their own fixes, and the same proof judges them. So think of the lazy fix that blocks only your own words, and add a second attack that gets around it. If something must be true of every good fix, add a list called `closed`, written like `normal`. See `cabinets/race-condition/proof.js` for one. In `normal`, expect only the words that matter, because a good fix may phrase a refusal differently.
 
 ### The skill
 
-Claude reads `skill.md` before it judges somebody's code. It needs these parts: `Where to look`, `Be sure`, `False alarms`, `Fix it` and `Test the fix`. The most valuable part is usually `False alarms`, because a wrong report costs people time. Write what you know from real projects, in your own words, for several programming languages where they differ.
+Claude reads `skill.md` before it judges somebody's code. It needs these parts: `Where to look`, `Be sure`, `False alarms`, `Fix it` and `Test the fix`. The most valuable part is usually `False alarms`, because a wrong report costs people time. Write in your own words, and name the functions to look for in the languages you know. If you are new to this, take `cabinets/race-condition/skill.md` as a model and write down what building the cabinet has taught you. It can stay short, and at most 6000 characters.
+
+For `about.js`, the longest texts are 30 characters for the title, 40 for the hole, 120 for the goal, 140 for `when` and 400 for the story. Write them between backticks, so that you can use `don't`.
 
 ### The signs
 
@@ -96,12 +100,12 @@ Claude reads `skill.md` before it judges somebody's code. It needs these parts: 
 }
 ```
 
-`node pwncade.js look <folder>` shows these lines to people, and Claude uses them as leads. The languages are `C#`, `Go`, `Java` (also Kotlin), `JavaScript` (also TypeScript), `PHP`, `Python`, `Ruby` and `Rust`. A sign looks at one line at a time. Try yours on a real project before you open the pull request, because a sign that fires everywhere helps nobody.
+`node pwncade.js look <folder>` shows these lines to people, and Claude uses them as leads. The languages are `C#`, `Go`, `Java` (also Kotlin), `JavaScript` (also TypeScript), `PHP`, `Python`, `Ruby` and `Rust`. One sign for one language is enough to start with. A sign looks at one line at a time. Try yours on a real project before you open the pull request, because a sign that fires everywhere helps nobody.
 
 ## House rules
 
 - **Toys only.** A cabinet may teach how a kind of hole works. It may not contain a working attack on a real product, malware, real addresses or real credentials.
-- **Code in a cabinet only calculates.** It imports from `lib/` and nowhere else, and it does not touch files, the network or other programs. The checks look for this.
+- **Code in a cabinet only calculates.** It imports from `lib/` and nowhere else, and it does not touch files, the network or other programs. The checks look for words such as `fetch`, `process` or `document`, so do not use them as names for your own variables.
 - **No packages.** Everybody should be able to start within a minute.
 - **Your own words.** Do not copy puzzles or texts from elsewhere.
 

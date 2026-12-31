@@ -3,9 +3,10 @@
 import { createInterface } from 'node:readline';
 import { readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
-import { ROOT, findName, loadAbout, loadAll, loadTarget, read } from './cabinets.js';
-import { LEVELS, start } from './game.js';
+import { ROOT, findName, loadAbout, loadAll, read } from './cabinets.js';
+import { LEVELS } from './game.js';
 import { look } from './look.js';
+import { openMachine } from './machine.js';
 import { judgeCode } from './sandbox.js';
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -17,28 +18,28 @@ const cabinet = text('The name of a cabinet, such as sql-injection');
 
 /** One player: the game that is running and what has been achieved so far */
 export function createPlayer(projectFolder = process.env.CLAUDE_PROJECT_DIR) {
-  let game;
+  let machine;
   let playing;
+  let solved = false;
   const scores = new Map();
   const score = name => {
     if (!scores.has(name)) scores.set(name, { broken: false, fixed: false, hints: 0 });
     return scores.get(name);
   };
-  const running = () => {
-    if (!game) throw new Error('No cabinet is running. Start one with play.');
-    return game;
+  const mustPlay = () => {
+    if (!machine) throw new Error('No cabinet is running. Start one with play.');
   };
 
   const TOOLS = {
     list_cabinets: {
-      description: 'List every kind of security hole the arcade knows. Each has a skill to read and a toy program to practise on.',
+      description: 'List every kind of security hole the arcade knows, and for which projects its skill is worth reading. Each also has a toy program to practise on.',
       input: {},
-      run: async () => (await loadAll()).map(({ name, hole, title, level }) => `${name}: ${hole}. "${title}", level ${level} (${LEVELS[level]})`).join('\n'),
+      run: async () => (await loadAll()).map(({ name, hole, when, title, level }) => `${name}: ${hole}. Read the skill if ${when}. Toy program: "${title}", level ${level} (${LEVELS[level]})`).join('\n'),
     },
     read_skill: {
       description: 'Read how to find, confirm and fix one kind of security hole. Read it before you judge code for that hole.',
       input: { cabinet },
-      run: async ({ cabinet }) => read(findName(cabinet), 'skill.md'),
+      run: async ({ cabinet }) => read(await findName(cabinet), 'skill.md'),
     },
     look: {
       description:
@@ -53,55 +54,77 @@ export function createPlayer(projectFolder = process.env.CLAUDE_PROJECT_DIR) {
         const { files, leads } = await look(path);
         const lines = leads.slice(0, MOST_LEADS).map(lead => `[${lead.cabinet}] ${lead.file}:${lead.line}\n  ${lead.code}\n  ${lead.ask}`);
         const more = leads.length > MOST_LEADS ? `\n\n${leads.length - MOST_LEADS} more are not shown. Search one folder at a time.` : '';
-        return `${files} files searched, ${leads.length} leads. Tests and installed packages were left out.\n\n${lines.join('\n')}${more}`;
+        const quiet = (await loadAll()).map(({ name }) => name).filter(name => !leads.some(lead => lead.cabinet === name));
+        return [
+          `${files} files searched, ${leads.length} ${leads.length === 1 ? 'lead' : 'leads'}. Installed packages were left out, and tests too unless you asked for them.`,
+          `${lines.join('\n')}${more}`,
+          quiet.length && `No leads for: ${quiet.join(', ')}. That proves nothing. A search for single lines misses most holes, above all missing checks.`,
+        ]
+          .filter(Boolean)
+          .join('\n\n');
       },
     },
     play: {
       description: 'Start a toy program with a security hole. Shows the story, the goal and the source code. Then type into it with send. All of it is pretend: there is no network and no real system behind it.',
       input: { cabinet },
       run: async ({ cabinet }) => {
-        const about = await loadAbout(findName(cabinet));
+        const about = await loadAbout(await findName(cabinet));
+        machine?.stop();
+        machine = openMachine(about.name);
         playing = about;
-        game = start(await loadTarget(about.name));
-        return `${about.title} (level ${about.level})\n${about.story}\nGoal: ${about.goal}\n\nThe machine says:\n${game.send('help')}\n\ntarget.js:\n${read(about.name, 'target.js')}`;
+        solved = false;
+        const { answers } = await machine.send(['help']);
+        return [
+          `${about.title} (level ${about.level})\n${about.story}\nGoal: ${about.goal}`,
+          `The machine says:\n${answers[0]}`,
+          `target.js:\n${read(about.name, 'target.js')}`,
+          `The helpers it imports are in ${join(ROOT, 'lib')}. You may read them and use them in your own scripts.`,
+        ].join('\n\n');
       },
     },
     send: {
       description: `Type lines into the running toy program and get its answers, in order. Up to ${MOST_LINES} lines at once, for attacks that need many tries.`,
       input: { lines: { type: 'array', items: { type: 'string' }, description: 'The lines to type' } },
       run: async ({ lines }) => {
-        const current = running();
+        mustPlay();
         if (!Array.isArray(lines) || !lines.length) throw new Error('lines has to be a list with at least one text');
         if (lines.length > MOST_LINES) throw new Error(`That is more than ${MOST_LINES} lines`);
-        const answers = lines.map(line => `> ${line}\n${current.send(line)}`);
-        if (current.won) {
+        const { answers, won, moves } = await machine.send(lines);
+        const shown = answers.map((answer, i) => `> ${lines[i]}\n${answer}`);
+        if (won && !solved) {
+          solved = true;
           score(playing.name).broken = true;
-          answers.push(`You got the flag in ${current.moves - 1} moves. The hole is "${playing.hole}" (CWE-${playing.cwe}). Next, close it with submit_fix.`);
+          // The first move was the help text that play shows
+          const count = moves - 1;
+          shown.push(`You got the flag in ${count} ${count === 1 ? 'move' : 'moves'}. The hole is "${playing.hole}" (CWE-${playing.cwe}). Next, close it with submit_fix.`);
         }
-        return answers.join('\n');
+        return shown.join('\n');
       },
     },
     hint: {
       description: 'Get the next hint for the running toy program. There are three.',
       input: {},
       run: async () => {
-        running();
+        mustPlay();
         const used = score(playing.name);
-        const hint = playing.hints[Math.min(used.hints, playing.hints.length - 1)];
-        used.hints = Math.min(used.hints + 1, playing.hints.length);
+        if (used.hints >= playing.hints.length) return `There are no more hints. The last one was: ${playing.hints.at(-1)}`;
+        const hint = playing.hints[used.hints];
+        if (!used.broken) used.hints++;
         return hint;
       },
     },
     submit_fix: {
       description:
-        'Hand in the full text of target.js with the hole closed. It is tested in a sandbox: every known attack must fail, and normal use must still work. It may only import from ../../lib/.',
+        'Hand in the full text of target.js with the hole closed. It is tested in a sandbox: every known attack must fail, and normal use must still work. Keep the answers of the machine as they are, leave the flag where it is, and import only from ../../lib/.',
       input: { cabinet, code: text('The full source code of your fixed program') },
       run: async ({ cabinet, code }) => {
-        const name = findName(cabinet);
+        const name = await findName(cabinet);
         const results = await judgeCode(name, String(code));
         const ok = results.every(result => result.ok);
         if (ok) score(name).fixed = true;
-        const lines = results.map(({ ok, what, why }) => `${ok ? 'ok' : 'NO'}  ${what}${why ? `\n    ${why}` : ''}`);
+        // The names of the attacks would give the hole away to somebody who has not found it yet
+        const hide = what => (score(name).broken ? what : what.replace(/^Blocks the attack .*/, 'Blocks an attack that you have not found yet'));
+        const lines = results.map(({ ok, what: full, why }) => ({ ok, why, what: hide(full) })).map(({ ok, what, why }) => `${ok ? 'ok' : 'NO'}  ${what}${why ? `\n    ${why}` : ''}`);
         return `${lines.join('\n')}\n\n${ok ? 'The hole is closed.' : 'Not yet. Change the code and hand it in again.'}`;
       },
     },
@@ -109,7 +132,7 @@ export function createPlayer(projectFolder = process.env.CLAUDE_PROJECT_DIR) {
       description: 'Show which cabinets were broken and fixed in this session, and how many hints that took.',
       input: {},
       run: async () => {
-        if (!scores.size) return 'Nothing played yet.';
+        if (!scores.size) return playing ? `Playing ${playing.name}. Nothing broken or fixed yet.` : 'Nothing played yet.';
         const yes = value => (value ? 'yes' : 'no');
         return [...scores].map(([name, { broken, fixed, hints }]) => `${name}: broken ${yes(broken)}, fixed ${yes(fixed)}, hints ${hints}`).join('\n');
       },

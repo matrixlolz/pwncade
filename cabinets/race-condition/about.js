@@ -4,6 +4,7 @@ export default {
   cwe: 367,
   level: 2,
   by: 'matrixlolz',
+  when: 'the project has things that may happen only once or only so often',
   story: 'The coupon WELCOME gives you 10 tokens, once. The prize costs 100. The slot is a bit slow: it checks a coupon right away, but pays out only when you wait.',
   goal: 'Buy the prize.',
   hints: [

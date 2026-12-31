@@ -4,6 +4,7 @@ export default {
   cwe: 338,
   level: 2,
   by: 'matrixlolz',
+  when: 'the project makes tokens, codes, session ids, keys or links that nobody should guess',
   story: 'Hand in your coat and get a ticket with a random number. The owner of the arcade always comes right after you, and there is something in the pocket.',
   goal: "Pick up the owner's coat.",
   hints: [

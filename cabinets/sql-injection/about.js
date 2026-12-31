@@ -4,6 +4,7 @@ export default {
   cwe: 89,
   level: 2,
   by: 'matrixlolz',
+  when: 'the project talks to a SQL database',
   story: 'Every arcade has a high score board. This one keeps the scores in a database, right beside a table called staff.',
   goal: "Read the owner's note in the staff table.",
   hints: [

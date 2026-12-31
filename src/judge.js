@@ -6,16 +6,21 @@ const MOST_MOVES = 20000;
 
 const show = text => (text.length > 160 ? `${text.slice(0, 160)}…` : text);
 
-/** Plays through the `normal` list of a proof.js. Returns the first problem, or nothing. */
-function useNormally(program, normal, seed) {
+/** Plays through a list such as `normal` in a proof.js. Returns the first problem, or nothing. */
+function playThrough(program, list, seed) {
   const game = start(program, seed);
   const answers = [];
-  for (const [line, expected] of normal) {
+  for (const [line, expected] of list) {
     const typed = typeof line === 'function' ? line(answers) : line;
     const answer = game.send(typed);
     answers.push(answer);
-    const fits = expected instanceof RegExp ? expected.test(answer) : answer.includes(expected);
-    if (!fits) return `I typed "${typed}" and expected ${expected instanceof RegExp ? expected : `"${expected}"`}, but the machine said: "${show(answer)}"`;
+    const [fits, wish] =
+      expected instanceof RegExp
+        ? [expected.test(answer), `something that fits the pattern ${expected}`]
+        : typeof expected === 'function'
+          ? [expected(answer, answers), 'something else']
+          : [answer.includes(expected), `"${expected}"`];
+    if (!fits) return `I typed "${typed}" and expected ${wish}, but the machine said: "${show(answer)}"`;
     if (game.won) return `I typed "${typed}" and got the flag, but this is meant to be normal use`;
   }
 }
@@ -38,11 +43,15 @@ function attackWins(program, attack, seed) {
 }
 
 /** Checks a fix, whether it is the one in the repository or a player's own. Returns a list of { ok, what, why }. */
-export function judgeFix(fixed, { normal, attacks }) {
+export function judgeFix(fixed, { normal, attacks, closed = [] }) {
   const results = [];
-  let why;
-  SEEDS.some(seed => (why = useNormally(fixed, normal, seed)));
-  results.push({ ok: !why, what: 'Normal use still works', why });
+  const tryOut = (what, list) => {
+    let why;
+    SEEDS.some(seed => (why = playThrough(fixed, list, seed)));
+    results.push({ ok: !why, what, why });
+  };
+  tryOut('Normal use still works', normal);
+  if (closed.length) tryOut('The hole itself is gone, not only one way in', closed);
   for (const [name, attack] of Object.entries(attacks)) {
     const lost = SEEDS.every(seed => !attackWins(fixed, attack, seed).won);
     results.push({
@@ -58,7 +67,7 @@ export function judgeFix(fixed, { normal, attacks }) {
 export function judgeTarget(target, { normal, attacks }) {
   const results = [];
   let why;
-  SEEDS.some(seed => (why = useNormally(target, normal, seed)));
+  SEEDS.some(seed => (why = playThrough(target, normal, seed)));
   results.push({ ok: !why, what: 'Normal use works and does not give the flag away', why });
   for (const [name, attack] of Object.entries(attacks)) {
     const failed = SEEDS.map(seed => attackWins(target, attack, seed)).find(({ won }) => !won);

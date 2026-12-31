@@ -4,6 +4,7 @@ export default {
   cwe: 639,
   level: 1,
   by: 'matrixlolz',
+  when: 'the project has accounts and shows, changes or deletes things by their id',
   story: 'The swimming pool rents out lockers by number. The manager was the first customer this morning and left something interesting inside.',
   goal: "Look into the manager's locker.",
   hints: [

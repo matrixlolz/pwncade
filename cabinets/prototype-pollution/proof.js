@@ -11,6 +11,11 @@ export const attacks = {
     send('paint {"__proto__": {"staff": true}}');
     send('door');
   },
+  // JSON allows every letter to be written as a number, so searching the text for __proto__ is not enough
+  'Spell it another way': send => {
+    send('paint {"\\u005f_proto__": {"staff": true}}');
+    send('door');
+  },
   // The same place has a second address: car.constructor.prototype
   'Go in through the constructor': send => {
     send('paint {"constructor": {"prototype": {"staff": true}}}');

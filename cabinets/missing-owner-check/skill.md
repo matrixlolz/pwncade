@@ -17,7 +17,7 @@ Take two test accounts, A and B. If B can load a thing that A made by using its 
 
 - The thing is meant to be public, such as a product page.
 - A framework policy, a row level security rule or a middleware does the check somewhere else. Open that file and make sure that it covers this route.
-- The handler is only reachable for staff who may see everything.
+- The handler is only reachable for staff who may see everything. If there are roles but no rule says what this one may do, follow the neighbouring handlers and mention it in the report.
 
 ## Fix it
 

@@ -1,4 +1,5 @@
 // Finds and loads the cabinets on disk. Node.js only.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -17,12 +18,13 @@ export const names = () =>
 /** The text of one file of a cabinet */
 export const read = (name, file) => readFileSync(join(folderOf(name), file), 'utf8');
 
-/** Turns what a person typed into the name of a cabinet. Part of a name is enough if only one fits. */
-export function findName(text = '') {
-  const wanted = text.trim().toLowerCase();
+/** Turns what a person typed into the name of a cabinet. The title works too, and so does a part that fits only one. */
+export async function findName(text = '') {
+  const wanted = String(text).trim().toLowerCase();
   const all = names();
   if (all.includes(wanted)) return wanted;
-  const close = all.filter(name => wanted && name.includes(wanted));
+  let close = all.filter(name => wanted && name.includes(wanted));
+  if (!close.length && wanted) close = (await loadAll()).filter(({ title }) => title.toLowerCase().includes(wanted)).map(({ name }) => name);
   if (close.length === 1) return close[0];
   throw new Error(
     close.length ? `"${text}" could be: ${close.join(', ')}` : `There is no cabinet called "${text}". Known: ${all.join(', ')}`,
@@ -32,8 +34,19 @@ export function findName(text = '') {
 const load = async (name, file) => {
   const path = join(folderOf(name), file);
   if (!existsSync(path)) throw new Error(`cabinets/${name}/${file} is missing`);
-  return import(pathToFileURL(path).href);
+  try {
+    return await import(pathToFileURL(path).href);
+  } catch (error) {
+    throw new Error(`cabinets/${name}/${file} does not load: ${error.message}${placeOf(path)}`);
+  }
 };
+
+/** Node.js does not say in which line a file has a mistake when it is imported, but its own syntax check does */
+function placeOf(path) {
+  const { stderr = '' } = spawnSync(process.execPath, ['--check', path], { encoding: 'utf8' });
+  const [, line, code] = stderr.match(/:(\d+)\n([^]*?\n[^]*?)\n/) ?? [];
+  return line ? ` (line ${line})\n${code}` : '';
+}
 
 export const loadAbout = async name => ({ name, ...(await load(name, 'about.js')).default });
 export const loadTarget = async name => (await load(name, 'target.js')).default;

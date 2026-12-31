@@ -3,16 +3,18 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { folderOf } from './cabinets.js';
 
-const EXAMPLE = {
-  'about.js': `export default {
-  title: 'The Cookie Tin',
-  hole: 'Name of the hole',
+export const EXAMPLE = {
+  'about.js': `// Texts go between backticks, so that you can write don't and "quotes" without trouble
+export default {
+  title: \`The Cookie Tin\`,
+  hole: \`Name of the hole\`,
   cwe: 20, // Look yours up on https://cwe.mitre.org
   level: 1, // 1 warm-up, 2 normal, 3 hard, 4 boss
   by: 'your-github-name',
-  story: 'Two or three sentences. What is this machine, and why would somebody want to get in?',
-  goal: 'One sentence that says what to get.',
-  hints: ['A small nudge.', 'A bigger one.', 'Nearly the answer: open TIN'],
+  when: \`the project does something that can have this hole\`, // Tells Claude when to read the skill
+  story: \`Two or three sentences. What is this machine, and why would somebody want to get in?\`,
+  goal: \`One sentence that says what to get.\`,
+  hints: [\`A small nudge.\`, \`A bigger one.\`, \`Nearly the answer: open TIN\`],
 };
 `,
   'target.js': `import { commands } from '../../lib/commands.js';
@@ -33,7 +35,8 @@ export default function cookieTin({ flag }) {
 `,
   'fixed.js': `import { commands } from '../../lib/commands.js';
 
-export default function cookieTin({ flag }) {
+// The same program without the hole. Here nobody can get the flag any more, so it is not needed.
+export default function cookieTin() {
   return commands({
     'look': { help: 'look around', run: () => 'There is a tin on the shelf.' },
     'open <thing>': {
@@ -42,7 +45,7 @@ export default function cookieTin({ flag }) {
         // Bring the word into one form first, and then check it
         const wanted = thing.toLowerCase();
         if (wanted === 'tin') return 'You may not open the tin.';
-        return wanted === 'secret tin' ? \`You open the tin: \${flag}\` : \`There is no \${thing} here.\`;
+        return \`There is no \${thing} here.\`;
       },
     },
   });
@@ -62,7 +65,7 @@ export const attacks = {
   },
 };
 `,
-  'signs.js': `// Lines in real projects that may have this hole. Start with one language you know.
+  'signs.js': `// Lines in real projects that may have this hole. One sign for one language you know is enough.
 export default [
   {
     in: 'JavaScript',
@@ -111,7 +114,7 @@ export function scaffold(name = '') {
   mkdirSync(folder);
   for (const [file, text] of Object.entries(EXAMPLE)) writeFileSync(join(folder, file), text);
   return [
-    `Your cabinet is in cabinets/${name}. It is a small example that works. Now make it yours:`,
+    `Your cabinet is in cabinets/${name}. It is a small example that you can already play. Now make it yours:`,
     '',
     '  1. target.js   the toy program with the hole',
     '  2. proof.js    normal use, and the attack that wins',
@@ -121,6 +124,6 @@ export function scaffold(name = '') {
     '  6. signs.js    lines in real projects that deserve a closer look',
     '',
     `Play it:   node pwncade.js play ${name}`,
-    `Check it:  node pwncade.js check ${name}`,
+    `Check it:  node pwncade.js check ${name}   (it tells you what is left to do)`,
   ].join('\n');
 }

@@ -4,6 +4,7 @@ export default {
   cwe: 327,
   level: 4,
   by: 'matrixlolz',
+  when: 'the project signs links, cookies, messages or requests',
   story: 'Your card has 10 points on it, and the shop signs every card so that nobody can add more: sha256(secret + card). The secret has 16 letters and is impossible to guess. The big prize costs 9999 points.',
   goal: 'Show a card with at least 9999 points.',
   hints: [

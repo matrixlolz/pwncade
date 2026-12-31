@@ -10,20 +10,24 @@ export const normal = [
   [answers => `show ${toHex(toBytes('name=mia&points=9999'))} ${cardIn(answers[0])[1]}`, 'fake'],
 ];
 
+/** Shows a card with more text behind it, and a valid signature, without knowing the secret */
+const continueHash = extra => send => {
+  const [hex, signature] = cardIn(send('join mia'));
+  const card = fromHex(hex);
+
+  // Everything the shop has hashed so far, padding included. It ends at the end of a block.
+  const filler = padding(SECRET_LENGTH + card.length);
+  const length = SECRET_LENGTH + card.length + filler.length;
+
+  // The signature is the state of SHA-256 at that point, so we can go on from there
+  const view = new DataView(fromHex(signature).buffer);
+  const state = Array.from({ length: 8 }, (_, i) => view.getInt32(i * 4));
+  const more = toBytes(extra);
+
+  send(`show ${toHex([...card, ...filler, ...more])} ${toHex(sha256Bytes(more, { state, length }))}`);
+};
+
 export const attacks = {
-  'Continue the hash': send => {
-    const [hex, signature] = cardIn(send('join mia'));
-    const card = fromHex(hex);
-
-    // Everything the shop has hashed so far, padding included. It ends at the end of a block.
-    const filler = padding(SECRET_LENGTH + card.length);
-    const length = SECRET_LENGTH + card.length + filler.length;
-
-    // The signature is the state of SHA-256 at that point, so we can go on from there
-    const view = new DataView(fromHex(signature).buffer);
-    const state = Array.from({ length: 8 }, (_, i) => view.getInt32(i * 4));
-    const more = toBytes('&points=9999');
-
-    send(`show ${toHex([...card, ...filler, ...more])} ${toHex(sha256Bytes(more, { state, length }))}`);
-  },
+  'Continue the hash': continueHash('&points=9999'),
+  'Continue it with another number': continueHash('&color=gold&points=12345'),
 };
