@@ -303,6 +303,7 @@ async function showCabinet(about) {
     const button = event.currentTarget;
     button.disabled = true;
     verdict.replaceChildren(el('li', {}, 'Testing…'));
+    verdict.scrollIntoView({ block: 'nearest' });
     let results;
     const problems = brokenRules(editor.value);
     const judge = createMachine(10);
@@ -323,6 +324,7 @@ async function showCabinet(about) {
       verdict.append(el('li', { class: 'done' }, 'The hole is closed. The Skill tab shows how Claude looks for it in real projects.'));
       ours.open = true;
     }
+    verdict.scrollIntoView({ block: 'nearest' }); // The editor is tall, so on many screens the verdict is below the edge
   };
 
   const bench = tabs({
