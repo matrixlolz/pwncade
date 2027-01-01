@@ -90,9 +90,9 @@ Many kinds of holes are still missing. A cabinet is one folder with six small fi
 - [Secure Code Game](https://github.com/skills/secure-code-game) by GitHub lets you repair vulnerable code in your editor.
 - [Trail of Bits Skills](https://github.com/trailofbits/skills) are skills for professional auditors.
 
-## How it was made
+## How it is checked
 
-The first version was built with Claude Code. That is one reason for the strict checks: nothing counts as a hole here until an attack has worked, and nothing counts as a fix until the same attack has failed. If you find a mistake, please [report it](https://github.com/matrixlolz/pwncade/issues/new/choose).
+Nothing counts as a hole here until an attack has worked, and nothing counts as a fix until the same attack has failed. If you find a mistake, please [report it](https://github.com/matrixlolz/pwncade/issues/new/choose).
 
 ## License
 
